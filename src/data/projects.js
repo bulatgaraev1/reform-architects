@@ -54,7 +54,7 @@ export const projects = [
   // Единственный проект с реальным текстом-примером (бывш. Luciano). Не менять.
   {
     slug: 'luciano-74',
-    name: 'Luciano 74',
+    name: 'Luciano 74 (Лучано 74)',
     type: 'Интерьер',
     category: 'apartments',
     order: 1,
@@ -109,7 +109,7 @@ export const projects = [
 
   project({
     slug: 'porto',
-    name: 'Porto',
+    name: 'Porto (Порто)',
     type: 'Коммерция',
     category: 'restaurants',
     order: 3,
@@ -132,7 +132,7 @@ export const projects = [
 
   project({
     slug: 'bereg-terrace',
-    name: 'Bereg Terrace',
+    name: 'Bereg Terrace (Берег Терраса)',
     type: 'Интерьер',
     category: 'apartments',
     order: 4,
@@ -154,7 +154,7 @@ export const projects = [
 
   project({
     slug: 'sornaar-house',
-    name: 'Sornaar House',
+    name: 'Sornaar House (Сорнар Хаус)',
     type: 'Архитектура',
     category: 'houses',
     order: 5,
@@ -176,7 +176,7 @@ export const projects = [
 
   project({
     slug: 'palandia',
-    name: 'Palandia',
+    name: 'Palandia (Паландия)',
     type: 'Архитектура',
     category: 'houses',
     order: 6,
@@ -219,7 +219,7 @@ export const projects = [
 
   project({
     slug: 'luciano-54',
-    name: 'Luciano 54',
+    name: 'Luciano 54 (Лучано 54)',
     type: 'Интерьер',
     category: 'apartments',
     order: 8,
@@ -240,7 +240,7 @@ export const projects = [
 
   project({
     slug: 'luciano-88',
-    name: 'Luciano 88',
+    name: 'Luciano 88 (Лучано 88)',
     type: 'Интерьер',
     category: 'apartments',
     order: 9,
@@ -447,7 +447,7 @@ export const projects = [
   }),
   project({
     slug: 'tsum-luciano',
-    name: 'ЦУМ Luciano',
+    name: 'ЦУМ Luciano (Лучано)',
     type: 'Коммерция',
     category: 'restaurants',
     order: 3.5, // категории/«Рестораны и бутики»: сразу после Porto (3) — не трогаем
