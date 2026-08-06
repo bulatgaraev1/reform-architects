@@ -54,15 +54,92 @@
     });
   });
 
-  // Аналитика: клики по элементам с data-goal → reachGoal (Метрика 98224185)
+  // Аналитика: клики по элементам с data-goal → reachGoal (Метрика 98224185).
+  // Необязательный data-goal-label уходит параметром цели (напр. название кейса).
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-goal]');
     if (!el) return;
     var goal = el.getAttribute('data-goal');
     if (goal && typeof ym !== 'undefined') {
-      ym(98224185, 'reachGoal', goal);
+      var label = el.getAttribute('data-goal-label');
+      if (label) ym(98224185, 'reachGoal', goal, { label: label });
+      else ym(98224185, 'reachGoal', goal);
     }
   });
+
+  // Первый фокус в форме с data-goal-prefix → {prefix}_form_start.
+  // Шаг воронки между визитом и заявкой. Один раз за сессию.
+  document.addEventListener(
+    'focusin',
+    function (e) {
+      var field = e.target.closest('input, select, textarea');
+      if (!field) return;
+      var form = field.closest('form[data-goal-prefix]');
+      if (!form) return;
+      var goal = form.getAttribute('data-goal-prefix') + '_form_start';
+      var key = 'goal_' + goal;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+      } catch (err) {
+        /* приватный режим — цель просто отправится повторно */
+      }
+      if (typeof ym !== 'undefined') ym(98224185, 'reachGoal', goal);
+    },
+    true,
+  );
+})();
+
+// Процентная глубина прокрутки: {prefix}_scroll_25/50/75/100.
+// Включается атрибутом <body data-scroll-depth="dev"> (проп scrollDepthPrefix
+// у Layout). Каждая цель — один раз за сессию. Это отдельный механизм от
+// поблочных data-scroll-goal ниже, они не мешают друг другу.
+(function () {
+  var prefix = document.body && document.body.getAttribute('data-scroll-depth');
+  if (!prefix) return;
+
+  var marks = [25, 50, 75, 100];
+  var pending = marks.slice();
+  var ticking = false;
+
+  function seen(n) {
+    var key = 'goal_' + prefix + '_scroll_' + n;
+    try {
+      if (sessionStorage.getItem(key)) return true;
+      sessionStorage.setItem(key, '1');
+    } catch (err) {
+      /* приватный режим — не блокируем отправку */
+    }
+    return false;
+  }
+
+  function check() {
+    ticking = false;
+    var doc = document.documentElement;
+    var full = Math.max(doc.scrollHeight, document.body.scrollHeight);
+    var vh = window.innerHeight || doc.clientHeight;
+    if (full <= vh) return; // страница короче экрана — глубину мерить нечем
+    var pct = ((window.pageYOffset || doc.scrollTop) + vh) / full * 100;
+    for (var i = pending.length - 1; i >= 0; i--) {
+      var n = pending[i];
+      if (pct >= n - 0.5) {
+        pending.splice(i, 1);
+        if (!seen(n) && typeof ym !== 'undefined') {
+          ym(98224185, 'reachGoal', prefix + '_scroll_' + n);
+        }
+      }
+    }
+    if (!pending.length) window.removeEventListener('scroll', onScroll);
+  }
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(check);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  check(); // короткая страница / открытие по якорю
 })();
 
 // Scroll-depth аналитика: фиксируем долистывание до блоков (один раз за визит).

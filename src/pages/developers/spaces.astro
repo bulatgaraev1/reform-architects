@@ -1,0 +1,650 @@
+---
+/**
+ * Посадочная страница под холодную рассылку девелоперам.
+ * Веб-версия презентации «Общественные пространства как актив проекта».
+ * Существующая страница /developers/ не затрагивается.
+ */
+import Layout from '../../components/Layout.astro';
+import Figure from '../../components/Figure.astro';
+import DevLeadForm from '../../components/DevLeadForm.astro';
+import { withBase } from '../../lib/img.js';
+import { site } from '../../data/site.js';
+import {
+  hero,
+  offer,
+  why,
+  effect,
+  scope,
+  concepts,
+  caseGroups,
+  presentation,
+} from '../../data/developers-lp.js';
+
+const description =
+  'Проектируем входные группы, лобби и МОПы жилых комплексов: концепция, визуализация, рабочая документация, авторский надзор. Бесплатная концепция одного узла на вашем объекте.';
+---
+
+<Layout
+  title="Общественные пространства ЖК — проектирование и визуализация"
+  fullTitle="Общественные пространства ЖК — проектирование и визуализация | Reform Architects"
+  description={description}
+  ogImage="tsum-luciano-hero"
+  headerTransparent={true}
+  scrollDepthPrefix="dev"
+>
+  {/* ── 1 — Hero ──────────────────────────────────────────────── */}
+  <section class="dl-hero">
+    <div class="dl-hero__media" aria-hidden="true">
+      <Figure
+        name="tsum-luciano-hero"
+        alt="Общественное пространство — интерьер ЦУМ Luciano"
+        fill={true}
+        eager={true}
+        imgClass="dl-hero__img"
+      />
+      <div class="dl-hero__veil"></div>
+    </div>
+    <div class="wrap dl-hero__inner">
+      <p class="eyebrow dl-hero__eyebrow" data-reveal>{hero.eyebrow}</p>
+      <h1 class="dl-hero__title" data-reveal>
+        {hero.title[0]}<br />{hero.title[1]}
+      </h1>
+      <p class="dl-hero__subtitle" data-reveal>{hero.subtitle}</p>
+      <dl class="dl-facts" data-reveal>
+        {
+          hero.facts.map((f) => (
+            <div class="dl-fact">
+              <dt class="dl-fact__k">{f.label}</dt>
+              <dd class="dl-fact__v">{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <a href="#contact" class="btn btn--light dl-hero__cta" data-goal="dev_cta_hero" data-reveal>
+        {hero.cta}<span class="btn__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  {/* ── 2 — Оффер (ключевой блок) ─────────────────────────────── */}
+  <section class="section dl-offer">
+    <div class="wrap">
+      <div class="dl-offer__box" data-reveal>
+        <p class="eyebrow dl-offer__eyebrow">{offer.eyebrow}</p>
+        <h2 class="dl-offer__title">
+          {offer.title[0]}<br />{offer.title[1]}
+        </h2>
+        <p class="dl-offer__lead">{offer.lead}</p>
+        <ol class="dl-steps">
+          {
+            offer.steps.map((s) => (
+              <li class="dl-step">
+                <span class="dl-step__n">{s.n}</span>
+                <h3 class="dl-step__t">{s.title}</h3>
+                <p class="dl-step__p">{s.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="dl-offer__terms">{offer.terms}</p>
+        <a href="#contact" class="btn btn--light dl-offer__cta" data-goal="dev_cta_offer">
+          {offer.cta}<span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* ── 3 — Почему это решает ─────────────────────────────────── */}
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow text-muted-light mb-5" data-reveal>{why.eyebrow}</p>
+      <h2 class="dl-h2" data-reveal>
+        {why.title[0]}<br />{why.title[1]}
+      </h2>
+      <p class="dl-lead" data-reveal>{why.lead}</p>
+      <div class="dl-grid dl-grid--3">
+        {
+          why.items.map((it) => (
+            <article class="dl-item" data-reveal>
+              <span class="dl-item__n">{it.n}</span>
+              <h3 class="dl-item__t">{it.title}</h3>
+              <p class="dl-item__p">{it.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── 4 — Эффект для проекта ────────────────────────────────── */}
+  <section class="section bg-surface-dark text-ondark">
+    <div class="wrap">
+      <p class="eyebrow text-muted-dark mb-5" data-reveal>{effect.eyebrow}</p>
+      <h2 class="dl-h2" data-reveal>{effect.title}</h2>
+      <p class="dl-lead dl-lead--dark" data-reveal>{effect.lead}</p>
+      <div class="dl-grid dl-grid--3">
+        {
+          effect.items.map((it) => (
+            <article class="dl-effect" data-reveal>
+              <h3 class="dl-effect__t">{it.title}</h3>
+              <ul class="dl-effect__list">
+                {it.points.map((p) => (
+                  <li class="dl-effect__li">{p}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── 5 — Состав работ ──────────────────────────────────────── */}
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow text-muted-light mb-5" data-reveal>{scope.eyebrow}</p>
+      <h2 class="dl-h2" data-reveal>{scope.title}</h2>
+      <p class="dl-lead" data-reveal>{scope.lead}</p>
+      <div class="dl-grid dl-grid--3">
+        {
+          scope.items.map((it) => (
+            <article class="dl-item" data-reveal>
+              <span class="dl-item__n">{it.n}</span>
+              <h3 class="dl-item__t">{it.title}</h3>
+              <p class="dl-item__p">{it.text}</p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="dl-note" data-reveal>{scope.note}</p>
+    </div>
+  </section>
+
+  {/* ── 6 — Архитектурные концепции ───────────────────────────── */}
+  <section class="section bg-surface-dark text-ondark">
+    <div class="wrap">
+      <p class="eyebrow text-muted-dark mb-5" data-reveal>{concepts.eyebrow}</p>
+      <h2 class="dl-h2" data-reveal>{concepts.title}</h2>
+      <p class="dl-lead dl-lead--dark" data-reveal>{concepts.lead}</p>
+      <div class="dl-grid dl-grid--2">
+        {
+          concepts.items.map((it) => (
+            <article class="dl-item dl-item--dark" data-reveal>
+              <span class="dl-item__n">{it.n}</span>
+              <h3 class="dl-item__t">{it.title}</h3>
+              <p class="dl-item__p">{it.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── 7 — Кейсы (подразделы из массива caseGroups) ──────────── */}
+  {
+    caseGroups.map((group) => (
+      <section class="section">
+        <div class="wrap">
+          <p class="eyebrow text-muted-light mb-8" data-reveal>
+            {group.title}
+          </p>
+          <div class="dl-cases">
+            {group.items.map((c) => (
+              <a
+                class="dl-case"
+                href={withBase(`/projects/${c.slug}/`)}
+                data-goal="dev_case_click"
+                data-goal-label={c.name}
+                data-reveal
+              >
+                <span class="dl-case__media">
+                  <Figure name={c.image} alt={c.name} ratio="3 / 4" imgClass="dl-case__img" />
+                  <span class="dl-case__scrim" aria-hidden="true" />
+                </span>
+                <span class="dl-case__body">
+                  <span class="dl-case__name">{c.name}</span>
+                  <span class="dl-case__meta">{c.meta}</span>
+                  <span class="dl-case__text">{c.text}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  {/* ── 8 — Форма ─────────────────────────────────────────────── */}
+  <DevLeadForm />
+
+  {/* ── 9 — Презентация ───────────────────────────────────────── */}
+  <section class="section-sm dl-pdf">
+    <div class="wrap dl-pdf__inner" data-reveal>
+      <p class="dl-pdf__title">{presentation.title}</p>
+      <a
+        class="btn btn--solid"
+        href={withBase(presentation.href)}
+        download
+        data-goal="dev_pdf_download"
+      >
+        {presentation.cta}<span class="btn__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  {/* ── 10 — Контакты ─────────────────────────────────────────── */}
+  <section class="section bg-surface-dark text-ondark">
+    <div class="wrap">
+      <p class="eyebrow text-muted-dark mb-5" data-reveal>Контакт для связи</p>
+      <ul class="dl-contacts" data-reveal>
+        <li>
+          <a href={`mailto:${site.email}`} class="dl-contact" data-goal="dev_email_click"
+            >{site.email}</a
+          >
+        </li>
+        <li>
+          <a href={`tel:${site.phoneHref}`} class="dl-contact" data-goal="dev_phone_click"
+            >{site.phone}</a
+          >
+        </li>
+        <li><span class="dl-contact dl-contact--plain">reform-architects.ru</span></li>
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* ── Hero ─────────────────────────────────────────────────── */
+  .dl-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(600px, 92svh, 880px);
+    padding-top: calc(var(--header-h) + 2rem);
+    padding-bottom: clamp(2.5rem, 2rem + 4vw, 5rem);
+    background: #161616;
+    color: #f4f2ec;
+    overflow: hidden;
+  }
+  .dl-hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .dl-hero :global(.dl-hero__img) {
+    filter: brightness(0.52) grayscale(0.18);
+  }
+  .dl-hero__veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(16, 16, 16, 0.62) 0%,
+      rgba(16, 16, 16, 0.3) 38%,
+      rgba(16, 16, 16, 0.85) 100%
+    );
+  }
+  .dl-hero__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+  .dl-hero__eyebrow {
+    color: rgba(244, 242, 236, 0.7);
+  }
+  .dl-hero__title {
+    margin-top: 1.5rem;
+    font-size: clamp(2.1rem, 1.3rem + 3.6vw, 3.4rem);
+    font-weight: 300;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+  .dl-hero__subtitle {
+    margin-top: 1.5rem;
+    max-width: 54ch;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+    line-height: 1.55;
+    color: rgba(244, 242, 236, 0.82);
+  }
+  .dl-facts {
+    margin-top: 2.25rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    max-width: 60ch;
+  }
+  .dl-fact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(244, 242, 236, 0.18);
+  }
+  .dl-fact__k {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(244, 242, 236, 0.55);
+    min-width: 8.5rem;
+  }
+  .dl-fact__v {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 0.9375rem;
+    color: rgba(244, 242, 236, 0.92);
+  }
+  .dl-hero__cta {
+    margin-top: 2.5rem;
+  }
+
+  /* ── Общая типографика блоков ─────────────────────────────── */
+  .dl-h2 {
+    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.6rem);
+    font-weight: 300;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    max-width: 26ch;
+  }
+  .dl-lead {
+    margin-top: 1.5rem;
+    max-width: 62ch;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+    line-height: 1.6;
+    color: #2b2b2a;
+  }
+  .dl-lead--dark {
+    color: rgba(244, 242, 236, 0.78);
+  }
+
+  .dl-grid {
+    margin-top: clamp(2.5rem, 2rem + 3vw, 4rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .dl-item {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(20, 20, 20, 0.16);
+  }
+  .dl-item--dark {
+    border-top-color: rgba(244, 242, 236, 0.2);
+  }
+  .dl-item__n {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    color: #8a8a85;
+  }
+  .dl-item__t {
+    margin-top: 0.85rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .dl-item__p {
+    margin-top: 0.7rem;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: inherit;
+    opacity: 0.82;
+  }
+  .dl-note {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    max-width: 52ch;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(20, 20, 20, 0.16);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: #6a6a66;
+  }
+
+  /* ── Оффер ────────────────────────────────────────────────── */
+  .dl-offer__box {
+    border: 1px solid rgba(20, 20, 20, 0.2);
+    padding: clamp(1.75rem, 1.2rem + 3vw, 3.5rem);
+  }
+  .dl-offer__eyebrow {
+    color: #6a6a66;
+  }
+  .dl-offer__title {
+    margin-top: 1.25rem;
+    font-size: clamp(1.9rem, 1.3rem + 2.6vw, 2.9rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  .dl-offer__lead {
+    margin-top: 1.5rem;
+    max-width: 62ch;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
+    line-height: 1.6;
+    color: #2b2b2a;
+  }
+  .dl-steps {
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    list-style: none;
+    padding: 0;
+  }
+  .dl-step {
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(20, 20, 20, 0.16);
+  }
+  .dl-step__n {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    color: #8a8a85;
+  }
+  .dl-step__t {
+    margin-top: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .dl-step__p {
+    margin-top: 0.6rem;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #2b2b2a;
+  }
+  .dl-offer__terms {
+    margin-top: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #6a6a66;
+  }
+  .dl-offer__cta {
+    margin-top: 1.5rem;
+  }
+
+  /* ── Эффект ───────────────────────────────────────────────── */
+  .dl-effect {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(244, 242, 236, 0.2);
+  }
+  .dl-effect__t {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .dl-effect__list {
+    margin-top: 1rem;
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .dl-effect__li {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: rgba(244, 242, 236, 0.8);
+    padding-left: 1.1rem;
+    position: relative;
+  }
+  .dl-effect__li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: rgba(244, 242, 236, 0.45);
+  }
+
+  /* ── Кейсы ────────────────────────────────────────────────── */
+  .dl-cases {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  }
+  .dl-case {
+    display: block;
+    color: inherit;
+  }
+  .dl-case__media {
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .dl-case :global(.dl-case__img) {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dl-case:hover :global(.dl-case__img) {
+    transform: scale(1.03);
+  }
+  /* Скрим — на случай средних тонов под подписью */
+  .dl-case__scrim {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(16, 16, 16, 0) 0%, rgba(16, 16, 16, 0.45) 100%);
+    pointer-events: none;
+  }
+  .dl-case__body {
+    display: block;
+    margin-top: 1.1rem;
+  }
+  .dl-case__name {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 400;
+  }
+  .dl-case__meta {
+    display: block;
+    margin-top: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #6a6a66;
+  }
+  .dl-case__text {
+    display: block;
+    margin-top: 0.75rem;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #2b2b2a;
+  }
+
+  /* ── PDF ──────────────────────────────────────────────────── */
+  .dl-pdf__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-top: 1px solid rgba(20, 20, 20, 0.16);
+  }
+  .dl-pdf__title {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #6a6a66;
+  }
+
+  /* ── Контакты ─────────────────────────────────────────────── */
+  .dl-contacts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+  .dl-contact {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+    color: #f4f2ec;
+    transition: opacity 0.3s ease;
+  }
+  a.dl-contact:hover {
+    opacity: 0.7;
+  }
+  .dl-contact--plain {
+    color: rgba(244, 242, 236, 0.6);
+  }
+
+  /* ── Адаптив ──────────────────────────────────────────────── */
+  @media (min-width: 640px) {
+    .dl-fact {
+      display: grid;
+      grid-template-columns: 9rem 1fr;
+      align-items: baseline;
+    }
+  }
+  @media (min-width: 768px) {
+    .dl-grid--2 {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem;
+    }
+    .dl-grid--3 {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5rem;
+    }
+    .dl-steps {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.25rem;
+    }
+    .dl-cases {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .dl-pdf__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+  @media (min-width: 1024px) {
+    .dl-steps {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .dl-cases {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

@@ -86,15 +86,28 @@ if ($raw_form_type === 'developer') {
     $form_type = 'developer';
 } elseif ($raw_form_type === 'family') {
     $form_type = 'family';
+} elseif ($raw_form_type === 'developers_lp') {
+    $form_type = 'developers_lp';   // посадочная /developers/spaces/ (холодная рассылка)
 } else {
     $form_type = 'private';
 }
+
+// Дополнительные поля посадочной для девелоперов
+$source    = clean($_POST['source'] ?? '', 50);
+$node_type = clean($_POST['node_type'] ?? '', 100);
+$comment   = clean($_POST['comment'] ?? '', 2000);
 
 if ($form_type === 'private' || $form_type === 'family') {
     $name  = clean($_POST['name'] ?? '', 150);
     $phone = clean($_POST['phone'] ?? '', 30);
     $type  = clean($_POST['project_type'] ?? '', 50);
     $company = $project = $role = $contact = '';
+} elseif ($form_type === 'developers_lp') {
+    // Имя · Компания · Телефон или email · Узел · Комментарий
+    $name    = clean($_POST['name'] ?? '', 150);
+    $company = clean($_POST['company'] ?? '', 200);
+    $contact = clean($_POST['contact'] ?? '', 150);
+    $phone = $type = $project = $role = '';
 } else {
     $company = clean($_POST['company'] ?? '', 200);
     $project = clean($_POST['project_name'] ?? '', 200);
@@ -130,6 +143,17 @@ if ($form_type === 'private' || $form_type === 'family') {
         mb_strlen($name) < 2 || mb_strlen($name) > 150 ||
         strlen($phone_digits) < 11 || strlen($phone_digits) > 15 ||
         !in_array($type, $allowed_types, true)
+    ) {
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+} elseif ($form_type === 'developers_lp') {
+    // Посадочная для девелоперов: имя 2–150, компания 2–200, контакт 3–150.
+    // Узел и комментарий необязательны — по ним не режем.
+    if (
+        mb_strlen($name) < 2 || mb_strlen($name) > 150 ||
+        mb_strlen($company) < 2 || mb_strlen($company) > 200 ||
+        mb_strlen($contact) < 3 || mb_strlen($contact) > 150
     ) {
         echo json_encode(['ok' => true]);
         exit;
@@ -196,13 +220,23 @@ try {
         created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-    $stmt = $pdo->prepare("INSERT INTO leads
-        (form_type, name, phone, project_type, company, project_name, role, contact,
-         utm_source, utm_medium, utm_campaign, utm_term, utm_content, utm_referrer, utm_page, ip, ua)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+    $base_cols = "form_type, name, phone, project_type, company, project_name, role, contact,
+         utm_source, utm_medium, utm_campaign, utm_term, utm_content, utm_referrer, utm_page, ip, ua";
+    $base_vals = [$form_type, $name, $phone, $type, $company, $project, $role, $contact,
+        $utm_source, $utm_medium, $utm_campaign, $utm_term, $utm_content, $utm_referrer, $utm_page, $ip, $ua];
 
-    $stmt->execute([$form_type, $name, $phone, $type, $company, $project, $role, $contact,
-        $utm_source, $utm_medium, $utm_campaign, $utm_term, $utm_content, $utm_referrer, $utm_page, $ip, $ua]);
+    // Колонки source / node_type / comment появляются только после ручного
+    // ALTER TABLE (см. sql/2026-08-06-leads-developers.sql). Пока их нет —
+    // молча откатываемся на базовый INSERT, чтобы лид не потерялся.
+    try {
+        $stmt = $pdo->prepare("INSERT INTO leads ({$base_cols}, source, node_type, comment)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        $stmt->execute(array_merge($base_vals, [$source, $node_type, $comment]));
+    } catch (Exception $e) {
+        $stmt = $pdo->prepare("INSERT INTO leads ({$base_cols})
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        $stmt->execute($base_vals);
+    }
 
     $lead_id = $pdo->lastInsertId();
 } catch (Exception $e) {
@@ -225,6 +259,28 @@ if ($form_type === 'private' || $form_type === 'family') {
 
     if ($is_family) {
         $tg_text .= "\n🎁 *Участник программы Family — скидка 15% на проектирование*\n";
+    }
+
+    $tg_text .= "\n*Источник*\n"
+        . "Страница:      " . dash($utm_page) . "\n"
+        . "utm\\_source:   " . dash($utm_source) . "\n"
+        . "utm\\_medium:  " . dash($utm_medium) . "\n"
+        . "utm\\_campaign: " . dash($utm_campaign) . "\n"
+        . "utm\\_term:     " . dash($utm_term) . "\n"
+        . "utm\\_content:  " . dash($utm_content) . "\n"
+        . "Реферер:       " . dash($utm_referrer) . "\n\n"
+        . "Время: " . $date . " (МСК)\n"
+        . "Заявка #" . $lead_id;
+} elseif ($form_type === 'developers_lp') {
+    // Посадочная под холодную рассылку — визуально отличаем от обычных заявок
+    $tg_text = "🏢 *ЛИД: ДЕВЕЛОПЕРЫ*\n\n"
+        . "Имя:        " . dash($name) . "\n"
+        . "Компания:   " . dash($company) . "\n"
+        . "Контакт:    " . dash($contact) . "\n"
+        . "Узел:       " . dash($node_type) . "\n";
+
+    if ($comment !== '') {
+        $tg_text .= "\n*Комментарий*\n" . tg_escape($comment) . "\n";
     }
 
     $tg_text .= "\n*Источник*\n"
@@ -280,13 +336,27 @@ if ($form_type === 'private' || $form_type === 'family') {
     }
     $email_body .= "utm_source: {$utm_source}\nutm_medium: {$utm_medium}\nutm_campaign: {$utm_campaign}\n"
         . "Страница: {$utm_page}\nРеферер: {$utm_referrer}\n\nВремя: {$date} МСК\nЗаявка #{$lead_id}";
+} elseif ($form_type === 'developers_lp') {
+    $email_body = "ЛИД: ДЕВЕЛОПЕРЫ\n\nИмя: {$name}\nКомпания: {$company}\nКонтакт: {$contact}\n"
+        . "Узел: {$node_type}\n";
+    if ($comment !== '') {
+        $email_body .= "\nКомментарий:\n{$comment}\n";
+    }
+    $email_body .= "\nutm_source: {$utm_source}\nutm_medium: {$utm_medium}\nutm_campaign: {$utm_campaign}\n"
+        . "Страница: {$utm_page}\nРеферер: {$utm_referrer}\n\nВремя: {$date} МСК\nЗаявка #{$lead_id}";
 } else {
     $email_body = "Заявка от девелопера\n\nКомпания: {$company}\nПроект: {$project}\nРоль: {$role}\nКонтакт: {$contact}\n\n"
         . "utm_source: {$utm_source}\nutm_medium: {$utm_medium}\nutm_campaign: {$utm_campaign}\n"
         . "Страница: {$utm_page}\nРеферер: {$utm_referrer}\n\nВремя: {$date} МСК\nЗаявка #{$lead_id}";
 }
 
-$email_subject = ($form_type === 'family') ? 'Новая заявка · Family' : 'Новая заявка · Reform Architects';
+if ($form_type === 'family') {
+    $email_subject = 'Новая заявка · Family';
+} elseif ($form_type === 'developers_lp') {
+    $email_subject = 'Лид: девелоперы · Reform Architects';
+} else {
+    $email_subject = 'Новая заявка · Reform Architects';
+}
 mail(
     $email_to,
     '=?UTF-8?B?' . base64_encode($email_subject) . '?=',

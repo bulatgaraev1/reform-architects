@@ -4,7 +4,7 @@ import '../styles/global.css';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
 import CookieBanner from './CookieBanner.astro';
-import { site } from '../data/site.js';
+import { site, UTM_JS_V } from '../data/site.js';
 import { resolveImage, withBase } from '../lib/img.js';
 
 interface Props {
@@ -15,6 +15,10 @@ interface Props {
   noindex?: boolean;
   /** Идентификатор scroll-цели футера (ставится только на главной). */
   footerScrollGoal?: string;
+  /** Готовый <title> целиком — если нужен формат, отличный от «{title} — {site.name}». */
+  fullTitle?: string;
+  /** Включает процентные scroll-цели: {prefix}_scroll_25/50/75/100 (см. utm.js). */
+  scrollDepthPrefix?: string;
 }
 
 const {
@@ -24,9 +28,13 @@ const {
   headerTransparent = false,
   noindex = false,
   footerScrollGoal,
+  fullTitle: fullTitleProp,
+  scrollDepthPrefix,
 } = Astro.props;
 
-const fullTitle = title === site.name ? `${site.name} — ${site.tagline}` : `${title} — ${site.name}`;
+const fullTitle =
+  fullTitleProp ??
+  (title === site.name ? `${site.name} — ${site.tagline}` : `${title} — ${site.name}`);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImg = new URL(resolveImage(ogImage).src, Astro.site).href;
 
@@ -103,7 +111,7 @@ const orgLd = {
       document.documentElement.classList.add('js');
     </script>
   </head>
-  <body>
+  <body data-scroll-depth={scrollDepthPrefix}>
     <a href="#main" class="skip-link">К содержимому</a>
     <Header transparent={headerTransparent} />
     <main id="main">
@@ -137,8 +145,18 @@ const orgLd = {
       // нативная валидация → сообщение успеха/ошибки → цель Метрики на успех.
       document.querySelectorAll('form[data-lead]').forEach((form) => {
         if (!(form instanceof HTMLFormElement)) return;
+        // Необязательный префикс целей формы (напр. data-goal-prefix="dev"
+        // → dev_form_submit_attempt / _success / _error). Без атрибута —
+        // поведение прежнее, только общая цель lead.
+        const gp = form.getAttribute('data-goal-prefix');
+        const goal = (name: string) => {
+          const ym = (window as any).ym;
+          if (gp && typeof ym === 'function') ym(98224185, 'reachGoal', `${gp}_${name}`);
+        };
+
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
+          goal('form_submit_attempt');
           if (!form.checkValidity()) {
             form.reportValidity();
             return;
@@ -158,15 +176,18 @@ const orgLd = {
               if (ok instanceof HTMLElement) ok.focus();
               const ym = (window as any).ym;
               if (typeof ym === 'function') ym(98224185, 'reachGoal', 'lead');
+              goal('form_submit_success');
             } else {
               throw new Error('server');
             }
           } catch {
+            // Введённые данные намеренно не сбрасываем — только показываем ошибку
             if (err instanceof HTMLElement) {
               err.removeAttribute('hidden');
               err.focus();
             }
             submitBtn?.removeAttribute('disabled');
+            goal('form_submit_error');
           }
         });
       });
@@ -197,6 +218,7 @@ const orgLd = {
       });
     </script>
 
-    <script is:inline src="/utm.js"></script>
+    {/* Кэш-бастинг: при правке public/utm.js поднимите UTM_JS_V в src/data/site.js */}
+    <script is:inline src={withBase(`/utm.js?v=${UTM_JS_V}`)}></script>
   </body>
 </html>
