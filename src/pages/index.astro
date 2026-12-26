@@ -150,7 +150,7 @@ const description =
   {/* ── Блок 8 — Команда ──────────────────────────────────────── */}
   <section class="section bg-surface-dark text-ondark" data-scroll-goal="scroll_team">
     <div class="wrap">
-      <SectionHeading eyebrow="Команда" title="Основатели" tone="dark" />
+      <SectionHeading eyebrow="Команда" title={founders.length === 1 ? 'Основатель' : 'Основатели'} tone="dark" />
       <div class="founders">
         {
           founders.map((f) => (
